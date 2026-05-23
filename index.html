@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>自相矛盾思辨小學堂 - 移動端 UI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#FAF4E8',
+                            200: '#F3E5CB',
+                            300: '#E5CCA0',
+                        },
+                        ironSlate: {
+                            100: '#EEF2F6',
+                            200: '#D2DEC9',
+                            500: '#4A5D6E',
+                            600: '#34424F',
+                            700: '#232D37',
+                        },
+                        spearRed: {
+                            100: '#FFF0ED',
+                            200: '#FFD5CC',
+                            500: '#F35334',
+                            600: '#D13C1F',
+                        },
+                        shieldGold: {
+                            100: '#FFFBEB',
+                            200: '#FEF3C7',
+                            500: '#D97706',
+                            600: '#B45309',
+                        }
+                    },
+                    borderRadius: {
+                        'xl-cute': '1.25rem',
+                        '2xl-cute': '2rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Noto+Sans+TC:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', 'Kosugi Maru', sans-serif;
+            background-color: #F6F1E5;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 滾動條美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF4E8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D2DEC9;
+            border-radius: 10px;
+        }
+
+        /* 可愛澎澎陰影效果 */
+        .bubble-shadow {
+            box-shadow: 0 8px 0px 0px #E1D2B5;
+        }
+        .btn-bubble {
+            box-shadow: 0 4px 0px 0px rgba(0,0,0,0.1);
+            transition: all 0.1s ease;
+        }
+        .btn-bubble:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0px 0px rgba(0,0,0,0.1);
+        }
+        
+        /* 浮動動畫 */
+        @keyframes float {
+            0% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-6px) translateX(4px); }
+            100% { transform: translateY(0px) translateX(0px); }
+        }
+        .floating-cloud {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes clash {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(-5deg) scale(1.05); }
+        }
+        .clashing-logo {
+            animation: clash 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-screen p-0 sm:p-4">
+
+    <!-- 手機容器模擬框 -->
+    <div class="relative w-full max-w-md h-[844px] sm:h-[812px] bg-cream-50 sm:rounded-[40px] shadow-2xl overflow-hidden border-8 border-ironSlate-600/10 flex flex-col">
+        
+        <!-- 手機上方頂條 (模擬 status bar) -->
+        <div class="px-6 pt-3 pb-2 flex justify-between items-center text-xs text-ironSlate-500/40 select-none">
+            <span class="font-bold">15:30 ⚔️ 🛡️</span>
+            <div class="flex items-center space-x-1.5">
+                <span>邏輯悖論 5G</span>
+                <span>100%🔋</span>
+            </div>
+        </div>
+
+        <!-- 頂部標題列 -->
+        <header class="px-5 py-3 bg-cream-100 border-b-2 border-cream-200 flex items-center justify-between relative">
+            <div class="flex items-center space-x-2">
+                <!-- 矛與盾 Clashing Logo -->
+                <div class="w-10 h-10 bg-ironSlate-600 rounded-full flex items-center justify-center text-white text-xl shadow-inner font-black clashing-logo">
+                    ⚔️
+                </div>
+                <div>
+                    <h1 class="text-base font-black text-ironSlate-700 tracking-wide">自相矛盾思辨小學堂</h1>
+                    <p class="text-[10px] text-ironSlate-600/60 font-bold flex items-center">
+                        <span class="inline-block w-2 h-2 rounded-full bg-spearRed-500 mr-1 animate-pulse"></span>
+                        當前單元：韓非子·難一
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 說明按鈕 -->
+            <button onclick="toggleHelpModal(true)" class="w-9 h-9 bg-spearRed-100 hover:bg-spearRed-200 border-2 border-spearRed-500/20 text-spearRed-600 rounded-full flex items-center justify-center font-bold text-lg btn-bubble">
+                ？
+            </button>
+            
+            <!-- 背景裝飾小雲朵 -->
+            <div class="absolute right-16 top-1 floating-cloud opacity-20 pointer-events-none">
+                <svg class="w-8 h-5 text-ironSlate-500 fill-current" viewBox="0 0 24 16"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+            </div>
+        </header>
+
+        <!-- 主要內容滾動區 -->
+        <main class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-20 relative">
+            
+            <!-- ================= PAGE 1: 結構樹 ================= -->
+            <div id="page-structure" class="space-y-4 page-content">
+                <div class="bg-ironSlate-100 rounded-2xl-cute p-4 border-2 border-ironSlate-200 relative overflow-hidden">
+                    <span class="text-[10px] bg-ironSlate-500 text-white font-bold px-2.5 py-1 rounded-full">邏輯排中律</span>
+                    <h2 class="text-base font-black text-ironSlate-700 mt-2">矛與盾的絕對值衝突 ⚔️🛡️</h2>
+                    <p class="text-xs text-ironSlate-600/70 mt-1 leading-relaxed">當商人公然宣稱他的矛「無堅不摧」，又宣稱他的盾「牢不可破」時，他在邏輯上已自我消滅。點擊下方「思辨卡片」拆解這場邏輯博弈：</p>
+                </div>
+
+                <!-- 互動結構樹容器 -->
+                <div class="space-y-3 relative pl-3 border-l-2 border-dashed border-ironSlate-500/40">
+                    
+                    <!-- 核心命題 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-ironSlate-600 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-topic')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-ironSlate-500/10 cursor-pointer shadow-sm transition-all duration-200">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-ironSlate-600 bg-ironSlate-100 px-2 py-0.5 rounded">🎯 核心命題</span>
+                                <span id="card-topic-icon" class="text-xs text-ironSlate-500/40">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-ironSlate-700 mt-1.5">言行與法治的一致性（Consistency）</p>
+                            <div id="card-topic-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-ironSlate-500/10 text-xs text-ironSlate-600/70 leading-relaxed">
+                                韓非子用這個物理與商業故事，本質上是在批評政治哲學上的制度混亂：如果君主同時推行彼此抵觸的法令，或是同時褒獎性質相反的行為，國家將陷入自我消解。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 前提一：絕對攻擊性 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-spearRed-500 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-premise1')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-ironSlate-500/10 cursor-pointer shadow-sm transition-all duration-200">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-spearRed-600 bg-spearRed-100 px-2 py-0.5 rounded">🔥 前提一：絕對矛宣稱</span>
+                                <span id="card-premise1-icon" class="text-xs text-ironSlate-500/40">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-ironSlate-700 mt-1.5">「吾矛之利，於物無不陷也」</p>
+                            <div id="card-premise1-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-ironSlate-500/10 text-xs text-ironSlate-600/70 leading-relaxed">
+                                <strong>物理宣稱（A）：</strong><br>
+                                存在一個武器，它相對於宇宙中所有的防禦體系都具有「100% 穿透率」（所有物體都可以被它刺穿）。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 前提二：絕對防禦性 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-shieldGold-500 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-premise2')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-ironSlate-500/10 cursor-pointer shadow-sm transition-all duration-200">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-shieldGold-600 bg-shieldGold-100 px-2 py-0.5 rounded">🛡️ 前提二：絕對盾宣稱</span>
+                                <span id="card-premise2-icon" class="text-xs text-ironSlate-500/40">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-ironSlate-700 mt-1.5">「吾盾之堅，物莫能陷也」</p>
+                            <div id="card-premise2-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-ironSlate-500/10 text-xs text-ironSlate-600/70 leading-relaxed">
+                                <strong>物理宣稱（B）：</strong><br>
+                                存在一個防禦，它相對於宇宙中所有的攻擊武器都具有「100% 阻絕率」（沒有任何武器可以刺穿它）。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 邏輯交鋒與悖論 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-purple-500 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-evidence')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-ironSlate-500/10 cursor-pointer shadow-sm transition-all duration-200">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-purple-600 bg-purple-100 px-2 py-0.5 rounded">⚡ 邏輯交鋒點：致命詰問</span>
+                                <span id="card-evidence-icon" class="text-xs text-ironSlate-500/40">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-ironSlate-700 mt-1.5">「以子之矛，陷子之盾，何如？」</p>
+                            <div id="card-evidence-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-ironSlate-500/10 text-xs text-ironSlate-600/70 leading-relaxed">
+                                <strong>邏輯死鎖（A ∩ B）：</strong><br>
+                                當「能穿透一切的矛」遭遇「能阻擋一切的盾」，其結果不論是「刺穿」還是「擋下」，都會瞬間宣告其中一項前提示謊。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 最終結論 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-conclusion')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-ironSlate-500/10 cursor-pointer shadow-sm transition-all duration-200">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded">🏁 最終結論</span>
+                                <span id="card-conclusion-icon" class="text-xs text-ironSlate-500/40">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-ironSlate-700 mt-1.5">「不可同世而立」➔ 法度排他一致性</p>
+                            <div id="card-conclusion-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-ironSlate-500/10 text-xs text-ironSlate-600/70 leading-relaxed">
+                                兩者不可並存。在法家哲學中，這代表一個國家的法、勢、術不允許自相抵觸。若一面倡導清高不求名利，一面又封官行賞，制度必然瓦解。
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- ================= PAGE 2: 思辨核心 ================= -->
+            <div id="page-core" class="hidden space-y-4 page-content">
+                
+                <!-- 手繪感悖論流程圖 -->
+                <div class="bg-ironSlate-100/60 p-4 rounded-2xl-cute border-2 border-ironSlate-200">
+                    <h3 class="text-xs font-black text-ironSlate-700 tracking-wider text-center uppercase mb-3">🛠 矛盾律（Principle of Non-Contradiction）圖解</h3>
+                    
+                    <div class="flex flex-col items-center space-y-2">
+                        <!-- 第一步 -->
+                        <div class="bg-white border-2 border-ironSlate-500/15 px-4 py-2 rounded-xl-cute text-center max-w-[260px] w-full">
+                            <span class="text-[9px] text-spearRed-500 font-bold block">1. 第一命題宣稱 (p)</span>
+                            <span class="text-xs font-black text-ironSlate-700">矛可以攻破所有的防禦 ⚔️</span>
+                        </div>
+                        
+                        <!-- 交叉衝突箭頭 -->
+                        <svg class="w-4 h-4 text-ironSlate-500 fill-current" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+
+                        <!-- 第二步 -->
+                        <div class="bg-white border-2 border-ironSlate-500/15 px-4 py-2 rounded-xl-cute text-center max-w-[260px] w-full">
+                            <span class="text-[9px] text-shieldGold-600 font-bold block">2. 第二命題宣稱 (¬p / 互斥)</span>
+                            <span class="text-xs font-black text-ironSlate-700">盾能阻擋所有的攻擊 🛡️</span>
+                        </div>
+
+                        <!-- 交叉衝突箭頭 -->
+                        <svg class="w-4 h-4 text-ironSlate-500 fill-current" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+
+                        <!-- 第三步 -->
+                        <div class="bg-white border-2 border-ironSlate-500/15 px-4 py-2.5 rounded-xl-cute text-center max-w-[260px] w-full shadow-sm">
+                            <span class="text-[9px] text-purple-600 font-bold block">3. 邊界測試 (A ∩ B)</span>
+                            <span class="text-xs font-bold text-ironSlate-700">以子之矛，陷子之盾 ➔ ？？？</span>
+                        </div>
+
+                        <!-- 交叉衝突箭頭 -->
+                        <svg class="w-4 h-4 text-ironSlate-500 fill-current" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+
+                        <!-- 結論 -->
+                        <div class="bg-ironSlate-600 text-white px-4 py-2.5 rounded-xl-cute text-center max-w-[260px] w-full shadow-sm">
+                            <span class="text-[9px] text-ironSlate-100 font-bold block">4. 哲學論證結論</span>
+                            <span class="text-xs font-bold">不可同世而立（真值不能同時為真）</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 經典古文互動閱讀器 -->
+                <div class="bg-white rounded-2xl-cute border-2 border-ironSlate-500/10 p-4 shadow-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs bg-spearRed-100 text-spearRed-600 font-bold px-2 py-0.5 rounded">📖 《韓非子·難一》選段</span>
+                        <span class="text-[10px] text-ironSlate-600/60 font-bold">💡 點擊有底線字詞看邏輯剖析</span>
+                    </div>
+
+                    <!-- 帶底線互動文字 -->
+                    <div class="text-ironSlate-700 text-sm leading-8 font-serif tracking-wide text-justify">
+                        楚人有
+                        <span onclick="showTranslation('鬻盾與矛', '鬻（音玉），出售、販賣之意。商人同時販賣矛與盾，為了推銷商品，在不知不覺中掉入了各自獨立宣稱的邏輯陷阱中。')" class="underline decoration-wavy decoration-ironSlate-500 font-bold cursor-pointer text-ironSlate-600 bg-ironSlate-100/50 px-1 rounded hover:bg-ironSlate-100">鬻盾與矛</span>
+                        者，譽之曰：「吾盾之堅，
+                        <span onclick="showTranslation('物莫能陷也', '沒有任何武器可以刺穿、攻破。這是絕對的「無限防禦率」宣稱。')" class="underline decoration-wavy decoration-shieldGold-500 font-bold cursor-pointer text-shieldGold-600 bg-shieldGold-100/50 px-1 rounded hover:bg-shieldGold-100">物莫能陷也</span>
+                        。」又譽其矛曰：「吾矛之利，
+                        <span onclick="showTranslation('於物無不陷也', '對於任何物體，沒有它刺不穿的。這是絕對的「無限穿透率」宣稱。')" class="underline decoration-wavy decoration-spearRed-500 font-bold cursor-pointer text-spearRed-600 bg-spearRed-100/50 px-1 rounded hover:bg-spearRed-100">於物無不陷也</span>
+                        。」或曰：「以子之矛，陷子之盾，何如？」其人
+                        <span onclick="showTranslation('弗能應也', '弗（不），他無法回答、無言以對。因為不論回答「穿得透」或「穿不透」，都會有一半的宣稱瞬間變成謊言。這證明了不一致的邏輯系統必然崩壞。')" class="underline decoration-wavy decoration-purple-500 font-bold cursor-pointer text-purple-600 bg-purple-50 px-1 rounded hover:bg-purple-100">弗能應也</span>
+                        。夫不可陷之盾與無不陷之矛，
+                        <span onclick="showTranslation('不可同世而立', '兩者絕對不可能同時並存在世界上。這不僅是物理和邏輯，也是韓非子用以論證國家法治不能彼此衝突的核心政略學說。')" class="underline decoration-wavy decoration-red-500 font-bold cursor-pointer text-red-650 bg-red-50 px-1 rounded hover:bg-red-100">不可同世而立</span>
+                        。
+                    </div>
+
+                    <!-- 動態翻譯卡片 (默認隱藏) -->
+                    <div id="translation-card" class="hidden mt-4 p-3 bg-cream-100 border-2 border-dashed border-ironSlate-500/20 rounded-xl-cute transition-all duration-300">
+                        <div class="flex justify-between items-center mb-1">
+                            <span id="trans-word" class="text-xs font-black text-ironSlate-600">字詞：</span>
+                            <button onclick="closeTranslation()" class="text-xs text-ironSlate-500/40 hover:text-ironSlate-700">關閉 ✕</button>
+                        </div>
+                        <p id="trans-text" class="text-xs text-ironSlate-600/80 leading-relaxed font-bold">翻譯解說載入中...</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- ================= PAGE 3: 思辨工具 ================= -->
+            <div id="page-tools" class="hidden space-y-4 page-content">
+                
+                <!-- 邏輯謬誤檢測機 -->
+                <div class="bg-white rounded-2xl-cute border-2 border-ironSlate-500/10 p-4 shadow-sm">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="text-xl">🤖</span>
+                        <h3 class="text-sm font-black text-ironSlate-700">現代生活自相矛盾檢測機</h3>
+                    </div>
+                    <p class="text-xs text-ironSlate-600/60 mb-3">試著選取生活或公共決策中常見的經典宣稱，看看它們如何重演「自相矛盾」：</p>
+                    
+                    <!-- 預設選項 -->
+                    <div class="space-y-2">
+                        <button onclick="detectFallacy(1)" class="w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-ironSlate-100/50 border border-ironSlate-500/10 rounded-lg font-bold text-ironSlate-700 flex justify-between items-center transition-all">
+                            <span>💬 「我們公司倡導絕對自由，但任何人都不准發表任何負面、反對的意見！」</span>
+                            <span class="text-ironSlate-500/40">分析 ➔</span>
+                        </button>
+                        <button onclick="detectFallacy(2)" class="w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-ironSlate-100/50 border border-ironSlate-500/10 rounded-lg font-bold text-ironSlate-700 flex justify-between items-center transition-all">
+                            <span>💬 「我們這款頂級防毒軟體絕對能攻破所有防火牆，而且沒有任何病毒軟體能越過它！」</span>
+                            <span class="text-ironSlate-500/40">分析 ➔</span>
+                        </button>
+                        <button onclick="detectFallacy(3)" class="w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-ironSlate-100/50 border border-ironSlate-500/10 rounded-lg font-bold text-ironSlate-700 flex justify-between items-center transition-all">
+                            <span>💬 「每個人都必須打破所有的既定規則，這條規則是絕對不可被打破的！」</span>
+                            <span class="text-ironSlate-500/40">分析 ➔</span>
+                        </button>
+                    </div>
+
+                    <!-- 檢測結果面板 -->
+                    <div id="fallacy-result" class="hidden mt-4 p-3.5 bg-ironSlate-100 rounded-xl-cute border-2 border-ironSlate-500/20">
+                        <h4 id="fallacy-title" class="text-xs font-black text-ironSlate-600">檢測結果：訴諸矛盾謬誤</h4>
+                        <p id="fallacy-desc" class="text-xs text-ironSlate-600/80 mt-1.5 leading-relaxed font-bold">說明...</p>
+                    </div>
+                </div>
+
+                <!-- 思辨小測試 -->
+                <div class="bg-white rounded-2xl-cute border-2 border-ironSlate-500/10 p-4 shadow-sm">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xl">🏆</span>
+                            <h3 class="text-sm font-black text-ironSlate-700">今日思辨挑戰賽</h3>
+                        </div>
+                        <span class="text-[10px] bg-shieldGold-200 text-shieldGold-600 font-extrabold px-1.5 py-0.5 rounded-full">+15 積分</span>
+                    </div>
+                    
+                    <p class="text-xs font-bold text-ironSlate-600 mb-3">【題目】韓非子在《難一》中寫「自相矛盾」的故事，其最核心的政治企圖是？</p>
+                    
+                    <!-- 選項按鈕 -->
+                    <div class="space-y-2">
+                        <button onclick="answerQuiz(this, false)" class="quiz-option w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-cream-200/50 border border-ironSlate-500/10 rounded-lg font-bold text-ironSlate-700 transition-all">
+                            A) 嘲笑楚國的商人太笨，教導大家在做生意時要誠實，不要吹牛。
+                        </button>
+                        <button onclick="answerQuiz(this, true)" class="quiz-option w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-cream-200/50 border border-ironSlate-500/10 rounded-lg font-bold text-ironSlate-700 transition-all">
+                            B) 論證政策、法度與賞罰標準的一致性。反對統治者在制度設計上同時褒獎和推行彼此互斥的不相容規則（不可同世而立）。
+                        </button>
+                        <button onclick="answerQuiz(this, false)" class="quiz-option w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-cream-200/50 border border-ironSlate-500/10 rounded-lg font-bold text-ironSlate-700 transition-all">
+                            C) 探討力學與材料工程學上的物理極限，測試到底是矛堅固還是盾銳利。
+                        </button>
+                    </div>
+
+                    <div id="quiz-feedback" class="hidden mt-3 text-xs font-bold text-center"></div>
+                </div>
+
+            </div>
+
+
+            <!-- ================= PAGE 4: 我的筆記 ================= -->
+            <div id="page-notes" class="hidden space-y-4 page-content">
+                
+                <!-- 筆記編輯面板 -->
+                <div class="bg-white rounded-2xl-cute border-2 border-ironSlate-500/10 p-4 shadow-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xl">✍️</span>
+                            <h3 class="text-sm font-black text-ironSlate-700">思辨隨手記</h3>
+                        </div>
+                        <span class="text-[10px] text-ironSlate-600/40">自動存檔</span>
+                    </div>
+
+                    <!-- 可愛印章選擇 -->
+                    <div class="flex space-x-2 mb-3">
+                        <span class="text-xs text-ironSlate-600/60 self-center">貼上標籤:</span>
+                        <button onclick="addStamp('🛡️ 邏輯一致')" class="bg-ironSlate-100 hover:bg-ironSlate-200 text-ironSlate-600 text-xs px-2 py-1 rounded-full font-bold btn-bubble">🛡️ 邏輯一致</button>
+                        <button onclick="addStamp('⚔️ 矛盾律')" class="bg-spearRed-100 hover:bg-spearRed-200 text-spearRed-700 text-xs px-2 py-1 rounded-full font-bold btn-bubble">⚔️ 矛盾律</button>
+                        <button onclick="addStamp('🧠 制度一致')" class="bg-shieldGold-100 hover:bg-shieldGold-200 text-shieldGold-700 text-xs px-2 py-1 rounded-full font-bold btn-bubble">🧠 制度一致</button>
+                    </div>
+
+                    <textarea id="note-input" rows="4" class="w-full p-3 bg-cream-100 border-2 border-dashed border-ironSlate-500/20 rounded-xl-cute text-xs text-ironSlate-700 focus:outline-none focus:border-ironSlate-600 font-bold" placeholder="在此記下你的邏輯推論與心得吧..."></textarea>
+                    
+                    <button onclick="saveNote()" class="mt-3 w-full py-2.5 bg-ironSlate-600 hover:bg-ironSlate-700 text-white font-black text-xs rounded-xl-cute btn-bubble">
+                        儲存這則筆記 💾
+                    </button>
+                </div>
+
+                <!-- 筆記歷史列表 -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-black text-ironSlate-600/80 px-1">🗂 已保存的思辨卡片</h3>
+                    <div id="notes-list" class="space-y-2">
+                        <!-- 默認筆記 1 -->
+                        <div class="bg-shieldGold-100 p-3.5 rounded-xl-cute border border-shieldGold-200 relative overflow-hidden">
+                            <div class="absolute right-2 top-2 text-[10px] bg-shieldGold-200 text-shieldGold-600 px-1.5 py-0.5 rounded-full font-bold">🧠 制度一致</div>
+                            <p class="text-xs text-ironSlate-700 font-bold leading-relaxed mt-2">
+                                今天理解了「自相矛盾」在法家政治哲學中的核心涵義！在邏輯學中，$p \land \neg p$ 絕對為假，這是矛盾律的基本公式。而韓非子將其高度引申到法治上：如果國家同時實行彼此衝突的制度、或褒揚價值完全相反的事（例如：一方面宣揚高風亮節、不慕名利，另一方面又賞賜立功爭名奪利的戰士），就像那個商人同時販賣絕對穿透與絕對防禦一樣，會使法治失去可預測性。這不僅是邏輯課，更是一堂深刻的政策相容性治理課！
+                            </p>
+                            <span class="block text-[10px] text-ironSlate-500/40 mt-2">經典導讀歸檔</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- 可愛說明彈窗 (Help Modal) -->
+        <div id="help-modal" class="hidden absolute inset-0 bg-ironSlate-700/40 backdrop-blur-sm z-30 flex justify-center items-center p-6">
+            <div class="bg-white w-full max-w-xs rounded-3xl-cute border-4 border-spearRed-200 p-5 shadow-2xl relative">
+                <button onclick="toggleHelpModal(false)" class="absolute right-4 top-4 w-7 h-7 bg-cream-100 text-ironSlate-700 rounded-full font-bold text-xs flex items-center justify-center border hover:bg-cream-200">✕</button>
+                
+                <div class="text-center space-y-3 mt-2">
+                    <span class="text-4xl">🎒</span>
+                    <h3 class="text-base font-black text-ironSlate-700">怎麼遊玩小學堂？</h3>
+                    <p class="text-xs text-ironSlate-600/80 leading-relaxed font-bold">
+                        本軟體是專為「國文愛好者」與「邏輯思維訓練」設計的互動學習空間！在這裡你可以：
+                    </p>
+                    <ul class="text-left text-xs text-ironSlate-600/80 space-y-1.5 list-disc list-inside font-bold bg-cream-100 p-3 rounded-xl-cute border border-cream-200">
+                        <li>在「結構樹」中點擊看論證細節</li>
+                        <li>在「自相矛盾原文」中點擊字詞看邏輯剖析</li>
+                        <li>在「思辨工具」中做日常逻辑健康檢查</li>
+                        <li>「我的筆記」裡留下思維的火花</li>
+                    </ul>
+                    <button onclick="toggleHelpModal(false)" class="w-full py-2 bg-spearRed-500 hover:bg-spearRed-600 text-white font-black text-xs rounded-xl-cute btn-bubble">
+                        知道啦！立刻出發！
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 全局自訂可愛提示框 -->
+        <div id="custom-toast" class="hidden absolute top-16 left-1/2 transform -translate-x-1/2 bg-ironSlate-700/90 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg z-50 flex items-center space-x-1">
+            <span id="toast-icon">✨</span>
+            <span id="toast-msg">筆記已保存！</span>
+        </div>
+
+        <!-- 底部導航欄 (Sticky Bottom Nav) -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-cream-200 py-2.5 px-4 flex justify-around items-center z-20">
+            <!-- Tab 1: 結構 -->
+            <button onclick="switchTab('structure')" id="nav-structure" class="nav-btn flex flex-col items-center space-y-0.5 text-ironSlate-600 font-black">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"/></svg>
+                <span class="text-[10px]">邏輯結構</span>
+            </button>
+
+            <!-- Tab 2: 核心 -->
+            <button onclick="switchTab('core')" id="nav-core" class="nav-btn flex flex-col items-center space-y-0.5 text-ironSlate-600/40 font-bold hover:text-ironSlate-600">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.1-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.35-.75-2-1zM3 18.5V7c1.1-.35 2.3-.5 3.5-.5 1.35 0 2.8.25 4 .75v11.5c-1.2-.5-2.65-.75-4-.75-1.2 0-2.4.15-3.5.5zm18 0c-1.1-.35-2.3-.5-3.5-.5-1.35 0-2.8.25-4 .75V7.25c1.2-.5 2.65-.75 4-.75 1.2 0 2.4.15 3.5.5v11.5z"/></svg>
+                <span class="text-[10px]">韓非原文</span>
+            </button>
+
+            <!-- Tab 3: 工具 -->
+            <button onclick="switchTab('tools')" id="nav-tools" class="nav-btn flex flex-col items-center space-y-0.5 text-ironSlate-600/40 font-bold hover:text-ironSlate-600">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+                <span class="text-[10px]">邏輯謬誤</span>
+            </button>
+
+            <!-- Tab 4: 筆記 -->
+            <button onclick="switchTab('notes')" id="nav-notes" class="nav-btn flex flex-col items-center space-y-0.5 text-ironSlate-600/40 font-bold hover:text-ironSlate-600">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                <span class="text-[10px]">我的筆記</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- 內置 JS 動效與邏輯處理 -->
+    <script>
+        // 1. Tab 切換功能
+        function switchTab(tabId) {
+            // 隱藏所有頁面
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+            // 顯示當前選定頁面
+            document.getElementById(`page-${tabId}`).classList.remove('hidden');
+
+            // 重置所有 Nav 按鈕樣式
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-ironSlate-600', 'font-black');
+                btn.classList.add('text-ironSlate-600/40', 'font-bold');
+            });
+            // 激活當前按鈕樣式
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            activeNav.classList.remove('text-ironSlate-600/40', 'font-bold');
+            activeNav.classList.add('text-ironSlate-600', 'font-black');
+        }
+
+        // 2. 結構樹卡片展開/收起
+        function toggleCard(cardId) {
+            const detail = document.getElementById(`${cardId}-detail`);
+            const icon = document.getElementById(`${cardId}-icon`);
+            if (detail.classList.contains('hidden')) {
+                detail.classList.remove('hidden');
+                icon.innerText = '收起 ▴';
+            } else {
+                detail.classList.add('hidden');
+                icon.innerText = '展開 ▾';
+            }
+        }
+
+        // 3. 古文閱讀互動器（查看翻譯與邏輯解說）
+        function showTranslation(word, text) {
+            const card = document.getElementById('translation-card');
+            const transWord = document.getElementById('trans-word');
+            const transText = document.getElementById('trans-text');
+            
+            transWord.innerText = `💡 剖析：【${word}】`;
+            transText.innerText = text;
+            card.classList.remove('hidden');
+        }
+
+        function closeTranslation() {
+            document.getElementById('translation-card').classList.add('hidden');
+        }
+
+        // 4. 邏輯謬誤檢測
+        function detectFallacy(type) {
+            const resultBox = document.getElementById('fallacy-result');
+            const title = document.getElementById('fallacy-title');
+            const desc = document.getElementById('fallacy-desc');
+
+            resultBox.classList.remove('hidden');
+
+            if (type === 1) {
+                title.innerText = '🤖 檢測結果：概念自我解消 (Pragmatic Contradiction)';
+                desc.innerText = '這個宣稱宣揚了「絕對自由」卻又「不准反對」。「自由」的外延與「言論禁令」不相容。在政治治理中，這種企圖同時實施互斥機制的行徑，就是一種典型的制度矛盾。';
+            } else if (type === 2) {
+                title.innerText = '🤖 檢測結果：物性/範疇邏輯衝突 (Logical Contradiction)';
+                desc.innerText = '與原故事完美對應！「穿透一切的防毒」與「阻擋一切的病毒防線」互為否定的對立。一旦這兩者相互碰撞，必定其中一項是虛假的宣稱。';
+            } else if (type === 3) {
+                title.innerText = '🤖 檢測結果：自我反駁謬誤 (Self-Refuting Paradox)';
+                desc.innerText = '宣稱「要打破一切規則」的本身也是一條規則，若不能被打破則否定了前言，若能被打破則否定了其強制性。這在邏輯學中屬於經典的自我反指涉悖論（Self-referential Paradox）。';
+            }
+        }
+
+        // 5. 思辨小測試互動
+        let quizAnswered = false;
+        function answerQuiz(btn, isCorrect) {
+            if (quizAnswered) return; // 避免重複作答
+
+            const feedback = document.getElementById('quiz-feedback');
+            
+            // 變更所有選項外觀
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.add('opacity-50');
+            });
+            btn.classList.remove('opacity-50');
+
+            if (isCorrect) {
+                btn.classList.remove('bg-cream-100');
+                btn.classList.add('bg-mint-200', 'border-mint-500');
+                feedback.innerHTML = '🎉 太聰明了！回答正確！<br><span class="text-[11px] font-normal text-ironSlate-600/85">韓非子寫下這段著名的寓言，本意正是論證「政令排他的一致性」。法家反對儒家追求道德聖人同時又講求實效權術的自相抵觸，指出唯有法律和制度首尾一致、名實相副，國家才可以真正治理好。</span>';
+                feedback.className = 'mt-3 text-xs font-bold text-mint-700 block';
+                showToast('✨ 回答正確！獲得 15 積分！');
+            } else {
+                btn.classList.remove('bg-cream-100');
+                btn.classList.add('bg-spearRed-200', 'border-spearRed-500');
+                feedback.innerHTML = '❌ 差一點點！再思考看看！<br><span class="text-[11px] font-normal text-ironSlate-600/85">提示：做為戰國末期的偉大政治思想家，韓非子的一切思想和論說都是基於「法治國家體系建置」和「君王治理決策」展開的，並非單純取笑商人吹牛。</span>';
+                feedback.className = 'mt-3 text-xs font-bold text-spearRed-600 block';
+                showToast('😢 答錯囉，再接再厲！');
+            }
+            quizAnswered = true;
+        }
+
+        // 6. 筆記本添加印章
+        function addStamp(stampText) {
+            const input = document.getElementById('note-input');
+            input.value = `[${stampText}] ` + input.value;
+            input.focus();
+            showToast(`已貼上「${stampText}」標籤！`);
+        }
+
+        // 7. 保存筆記
+        function saveNote() {
+            const input = document.getElementById('note-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('❌ 筆記內容不能為空喔！');
+                return;
+            }
+
+            const notesList = document.getElementById('notes-list');
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            // 隨機一個背景色使筆記看來活潑
+            const bgClasses = ['bg-ironSlate-100/60', 'bg-spearRed-100/60', 'bg-shieldGold-100'];
+            const randomBg = bgClasses[Math.floor(Math.random() * bgClasses.length)];
+
+            // 建立新的筆記節點
+            const noteNode = document.createElement('div');
+            noteNode.className = `${randomBg} p-3.5 rounded-xl-cute border border-ironSlate-500/10 relative overflow-hidden transition-all duration-300`;
+            noteNode.innerHTML = `
+                <p class="text-xs text-ironSlate-700 font-bold leading-relaxed">${text}</p>
+                <span class="block text-[10px] text-ironSlate-500/40 mt-2">創建於 ${timeStr}</span>
+            `;
+
+            // 插入到最前面
+            notesList.insertBefore(noteNode, notesList.firstChild);
+
+            // 清空輸入框
+            input.value = '';
+            showToast('💾 筆記已成功保存！');
+        }
+
+        // 8. 頂部說明彈窗控制
+        function toggleHelpModal(show) {
+            const modal = document.getElementById('help-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // 9. 可愛提示框 (Toast)
+        function showToast(message) {
+            const toast = document.getElementById('custom-toast');
+            const msgSpan = document.getElementById('toast-msg');
+            msgSpan.innerText = message;
+            
+            toast.classList.remove('hidden');
+            toast.style.opacity = '1';
+            
+            // 2.5秒後自動淡出
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
